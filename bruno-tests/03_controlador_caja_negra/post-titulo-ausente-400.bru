@@ -1,0 +1,40 @@
+meta {
+  name: POST sin campo titulo → 400 (@NotBlank ausente)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "Autor válido",
+    "resumen": "Resumen válido.",
+    "palabrasClave": ["test"]
+  }
+}
+
+tests {
+  test("Contrato HTTP — campo requerido ausente devuelve 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Campo requerido ausente
+
+  Cuando un campo anotado con `@NotBlank` está ausente del JSON, Jackson lo
+  deserializa como `null`, que `@NotBlank` rechaza con un `BindException`.
+  El `ApiExceptionHandler` lo convierte en 400.
+
+  Distinto del caso «campo presente pero vacío» (autor="") — el resultado
+  es el mismo 400, pero la ruta interna difiere.
+}

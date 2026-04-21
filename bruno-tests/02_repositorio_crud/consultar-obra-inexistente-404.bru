@@ -1,0 +1,27 @@
+meta {
+  name: GET obra inexistente → 404
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras/99999
+  body: none
+  auth: none
+}
+
+tests {
+  test("Caja Negra — GET obra con id inexistente devuelve 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  ## Nivel: Integración — Contrato del Repositorio (Caja Negra)
+
+  Partición inválida: id que no existe en la BD.
+
+  El controlador lanza `ResponseStatusException(NOT_FOUND)` cuando
+  `findById` devuelve `Optional.empty()`. Este comportamiento es distinto
+  del de Spring Data REST, que devuelve 200 con body vacío.
+}

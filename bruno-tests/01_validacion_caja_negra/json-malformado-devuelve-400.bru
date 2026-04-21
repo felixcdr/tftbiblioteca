@@ -1,0 +1,39 @@
+meta {
+  name: JSON malformado → 400 (HttpMessageNotReadableException)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:text {
+  { "autor": "A", "titulo": broken json
+}
+
+tests {
+  test("Caja Negra — JSON malformado devuelve 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}
+
+docs {
+  ## Técnica: Partición de Equivalencia — Clase inválida de formato (Caja Negra)
+
+  **Clase inválida:** el cuerpo HTTP no es JSON bien formado.
+
+  El controlador declara `@RequestBody Obra` — Spring intenta deserializar el
+  cuerpo. Si el JSON no es válido sintácticamente, Spring lanza
+  `HttpMessageNotReadableException`, que el `ApiExceptionHandler` captura
+  y convierte en 400.
+
+  Distinto de un JSON bien formado pero con campos inválidos (anterior test):
+  aquí el problema es sintáctico, no semántico.
+}

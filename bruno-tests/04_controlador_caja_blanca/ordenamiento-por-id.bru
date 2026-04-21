@@ -1,0 +1,42 @@
+meta {
+  name: Invariante — obras siempre ordenadas por id (stream.sorted)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("Caja Blanca — invariante de ordenamiento: ids en orden ascendente", function() {
+    expect(res.status).to.equal(200);
+    var ids = res.body.map(function(o) { return o.id; });
+    expect(ids.length).to.be.greaterThan(1);
+    for (var i = 1; i < ids.length; i++) {
+      expect(ids[i]).to.be.at.least(ids[i-1],
+        "id[" + i + "]=" + ids[i] + " debe ser >= id[" + (i-1) + "]=" + ids[i-1]);
+    }
+  });
+  test("El primer elemento tiene el id más pequeño", function() {
+    var ids = res.body.map(function(o) { return o.id; });
+    var minId = Math.min.apply(null, ids);
+    expect(res.body[0].id).to.equal(minId);
+  });
+}
+
+docs {
+  ## Caja Blanca · Controlador — Invariante del ordenamiento
+
+  El controlador aplica `stream.sorted(Comparator.comparing(Obra::getId,
+  Comparator.nullsLast(Long::compareTo)))` antes de devolver la lista.
+
+  Independientemente del orden en que el repositorio devuelva las obras,
+  la respuesta HTTP SIEMPRE debe estar ordenada por id ascendente.
+
+  En @WebMvcTest este invariante se prueba pasando una lista desordenada
+  al mock y verificando el orden en el JSON de respuesta con `jsonPath`.
+  Aquí lo verificamos directamente con la aplicación real.
+}

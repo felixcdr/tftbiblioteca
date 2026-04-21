@@ -1,0 +1,37 @@
+meta {
+  name: GET /biblioteca/obras/1/digital → 200 + PDF
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras/1/digital
+  body: none
+  auth: none
+}
+
+tests {
+  test("Contrato HTTP — descarga PDF devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Content-Type es application/pdf", function() {
+    expect(res.headers['content-type']).to.include('application/pdf');
+  });
+  test("Cabecera Content-Disposition indica descarga adjunta", function() {
+    expect(res.headers['content-disposition']).to.include('attachment');
+    expect(res.headers['content-disposition']).to.include('obra-1.pdf');
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Descarga binaria (PDF)
+
+  La obra 1 (Ficciones) tiene PDF cargado por `BibliotecaDataLoader`.
+  El endpoint devuelve:
+  - `Content-Type: application/pdf`
+  - `Content-Disposition: attachment; filename="obra-{id}.pdf"`
+  - El body es el binario del PDF
+
+  Este test solo puede ejecutarse si la aplicación está arrancada (E2E).
+  En los slices @WebMvcTest se simula con `obra.reemplazarCopiaDigital(bytes, date)`.
+}

@@ -1,0 +1,35 @@
+meta {
+  name: PUT PDF obra inexistente → 404
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/biblioteca/obras/99999/digital
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: application/pdf
+}
+
+body:file {
+  @file = ../../src/main/resources/documents/obra-demo.pdf
+}
+
+tests {
+  test("Contrato HTTP — subir PDF a obra inexistente devuelve 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — PUT sobre recurso inexistente
+
+  El controlador valida primero que el PDF no está vacío, y después llama
+  a `findById`. Si el id no existe, lanza `ResponseStatusException(NOT_FOUND)`.
+
+  En términos de partición de equivalencia: el id 99999 pertenece a la
+  partición «id inexistente», distinta de la partición «id existente».
+}

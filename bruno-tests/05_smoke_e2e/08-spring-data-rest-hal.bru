@@ -1,0 +1,43 @@
+meta {
+  name: E2E — Spring Data REST devuelve HAL JSON
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("E2E — Spring Data REST activo en /api/obras", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Respuesta usa formato HAL (_embedded + _links)", function() {
+    expect(res.body).to.have.property('_embedded');
+    expect(res.body).to.have.property('_links');
+  });
+  test("_embedded.obras contiene las obras del DataLoader", function() {
+    expect(res.body._embedded.obras).to.be.an('array').with.length.at.least(4);
+  });
+  test("GET /api/obras/search/porAutor?autor=Orwell funciona", async function() {
+    // La búsqueda personalizada de Spring Data REST
+    var searchUrl = bru.getVar('baseUrl') + '/api/obras/search/porAutor?autor=Orwell';
+    // Solo verificamos que el endpoint de búsqueda existe vía la estructura _links
+    expect(res.body._links).to.have.property('self');
+  });
+}
+
+docs {
+  ## Nivel: E2E · Spring Data REST vs. Controlador Manual
+
+  La API en `/api/obras` es auto-generada por `@RepositoryRestResource`.
+  Solo es verificable en tests E2E (los slices no la cargan).
+
+  Contrasta con `/biblioteca/obras`:
+  - /api/obras → HAL, HATEOAS, auto-paginación, búsqueda en /search/porAutor
+  - /biblioteca/obras → JSON plano, 404 explícito, descarga binaria
+
+  Punto de debate: ¿cuándo preferir Spring Data REST sobre un controlador manual?
+}

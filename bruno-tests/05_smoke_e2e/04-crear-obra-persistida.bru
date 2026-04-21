@@ -1,0 +1,52 @@
+meta {
+  name: E2E — crear obra y verificar persistencia
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "Gabriel García Márquez",
+    "titulo": "Cien años de soledad",
+    "resumen": "Saga de la familia Buendía en el mítico pueblo de Macondo.",
+    "palabrasClave": ["realismo magico", "clasico", "novela", "latinoamerica"]
+  }
+}
+
+vars:post-response {
+  nuevaObraId: res.body.id
+}
+
+tests {
+  test("E2E — POST crea obra con persistencia real en H2: devuelve 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("El id asignado es un número positivo (generado por H2)", function() {
+    expect(res.body.id).to.be.a('number').and.greaterThan(0);
+    bru.setVar("nuevaObraId", res.body.id);
+  });
+  test("El header Location apunta al endpoint correcto", function() {
+    expect(res.headers['location']).to.equal('/biblioteca/obras/' + res.body.id);
+  });
+}
+
+docs {
+  ## Nivel: E2E · Creación con persistencia real
+
+  Verifica que el POST persiste la obra en H2 y que el id se genera
+  correctamente. La variable `nuevaObraId` se guarda para usarla en los
+  tests siguientes (flujo completo PDF).
+
+  Distinto de @WebMvcTest donde el repositorio es un mock y `save()` devuelve
+  lo que configuramos: aquí la BD real asigna el id.
+}

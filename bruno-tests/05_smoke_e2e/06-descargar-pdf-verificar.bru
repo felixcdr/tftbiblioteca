@@ -1,0 +1,37 @@
+meta {
+  name: E2E — descargar PDF y verificar cabeceras
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras/{{nuevaObraId}}/digital
+  body: none
+  auth: none
+}
+
+tests {
+  test("E2E — GET PDF devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Content-Type es application/pdf", function() {
+    expect(res.headers['content-type']).to.include('application/pdf');
+  });
+  test("Content-Disposition indica descarga con nombre obra-{id}.pdf", function() {
+    var expectedFilename = 'obra-' + bru.getVar('nuevaObraId') + '.pdf';
+    expect(res.headers['content-disposition']).to.include('attachment');
+    expect(res.headers['content-disposition']).to.include(expectedFilename);
+  });
+}
+
+docs {
+  ## Nivel: E2E · Flujo POST → PUT → GET (paso 3 de 3)
+
+  Último paso del flujo completo. Descarga el PDF subido en el test 05
+  y verifica las cabeceras HTTP.
+
+  El test `@Disabled` `flujoCompleto_crearYDescargarDigital` en
+  `BibliotecaSmokeTest.java` es el equivalente Spring Boot de los
+  tests 04 → 05 → 06. Al eliminar `@Disabled`, el ciclo TDD Rojo→Verde
+  se completa cuando los 3 tests de Bruno también están en verde.
+}

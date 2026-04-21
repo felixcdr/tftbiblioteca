@@ -1,0 +1,41 @@
+meta {
+  name: GET listar todas las obras → 200
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("Caja Negra — GET /biblioteca/obras devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("La respuesta es un array JSON", function() {
+    expect(res.body).to.be.an('array');
+  });
+  test("El array contiene al menos las 4 obras del DataLoader", function() {
+    expect(res.body.length).to.be.at.least(4);
+  });
+  test("Cada obra tiene los campos esperados", function() {
+    res.body.forEach(function(obra) {
+      expect(obra).to.have.property('id');
+      expect(obra).to.have.property('autor');
+      expect(obra).to.have.property('titulo');
+      expect(obra).to.have.property('palabrasClave');
+    });
+  });
+}
+
+docs {
+  ## Nivel: Integración — Contrato del Repositorio (Caja Negra)
+
+  Verifica el contrato observable del endpoint de listado. Las obras son
+  precargadas por `BibliotecaDataLoader` al arrancar la aplicación.
+
+  Este test es el equivalente REST del `findAll_devuelveTresObras` de
+  `ObraRepositoryTest`, pero observado desde la capa HTTP.
+}

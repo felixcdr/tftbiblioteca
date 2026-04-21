@@ -1,0 +1,57 @@
+meta {
+  name: obra completamente válida → 201 (partición válida)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "Isaac Asimov",
+    "titulo": "Fundación",
+    "resumen": "Caída y reconstrucción de un Imperio Galáctico narrada a través de siglos.",
+    "palabrasClave": ["ciencia ficcion", "clasico", "distopia"]
+  }
+}
+
+vars:post-response {
+  obraId: res.body.id
+}
+
+tests {
+  test("Caja Negra — partición válida: todos los campos válidos → 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("La respuesta incluye el id asignado por el servidor", function() {
+    expect(res.body.id).to.be.a('number').and.greaterThan(0);
+  });
+  test("La respuesta incluye el autor enviado", function() {
+    expect(res.body.autor).to.equal("Isaac Asimov");
+  });
+  test("El header Location apunta a la obra creada", function() {
+    expect(res.headers['location']).to.match(/\/biblioteca\/obras\/\d+/);
+  });
+}
+
+docs {
+  ## Técnica: Partición de Equivalencia — Clase Válida (Caja Negra)
+
+  Este test representa la **partición válida**: todos los campos cumplen
+  sus restricciones. Es el caso base sin el cual los tests de particiones
+  inválidas carecerían de referencia.
+
+  Aspectos verificados:
+  - Código de estado 201 Created (no 200)
+  - Cabecera Location presente y con formato correcto
+  - El id lo asigna el servidor (no lo envía el cliente)
+  - El body de respuesta devuelve la obra persistida
+}

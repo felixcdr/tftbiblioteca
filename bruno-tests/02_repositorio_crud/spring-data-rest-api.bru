@@ -1,0 +1,40 @@
+meta {
+  name: GET /api/obras → Spring Data REST (HAL JSON)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("Spring Data REST devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("La respuesta usa formato HAL con _embedded", function() {
+    expect(res.body).to.have.property('_embedded');
+  });
+  test("_embedded.obras es un array con obras", function() {
+    expect(res.body._embedded.obras).to.be.an('array').with.length.above(0);
+  });
+  test("La respuesta incluye _links (HATEOAS)", function() {
+    expect(res.body).to.have.property('_links');
+  });
+}
+
+docs {
+  ## Nivel: Integración — Spring Data REST vs. Controlador Manual
+
+  Spring Data REST auto-genera una API bajo `/api/obras` a partir de
+  `@RepositoryRestResource` en `ObraRepository`. Esta API usa el formato
+  HAL (Hypertext Application Language) con `_embedded` y `_links`.
+
+  Contrasta con `/biblioteca/obras` (controlador manual):
+  - /api/obras → HAL JSON, auto-generado, HATEOAS
+  - /biblioteca/obras → JSON plano, control manual, sin HATEOAS
+
+  Solo verificable a nivel E2E (los slices @WebMvcTest no cargan Data REST).
+}

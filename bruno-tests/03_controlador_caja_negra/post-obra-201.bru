@@ -1,0 +1,61 @@
+meta {
+  name: POST /biblioteca/obras → 201 + Location
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "Franz Kafka",
+    "titulo": "La Metamorfosis",
+    "resumen": "Gregor Samsa despierta convertido en un insecto gigante.",
+    "palabrasClave": ["absurdo", "clasico", "novela"]
+  }
+}
+
+vars:post-response {
+  obraCreada: res.body.id
+}
+
+tests {
+  test("Contrato HTTP — POST válido devuelve 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Cabecera Location presente y válida", function() {
+    expect(res.headers['location']).to.match(/\/biblioteca\/obras\/\d+/);
+  });
+  test("El body contiene la obra creada con id asignado", function() {
+    expect(res.body.id).to.be.a('number').and.greaterThan(0);
+    expect(res.body.autor).to.equal("Franz Kafka");
+  });
+  test("fechaDeposito es null (solo se asigna al subir el PDF)", function() {
+    expect(res.body.fechaDeposito).to.be.null;
+  });
+  test("urlCopiaDigital es null (no hay PDF todavía)", function() {
+    expect(res.body.urlCopiaDigital).to.be.null;
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Contrato HTTP POST 201
+
+  Verificación del patrón HTTP POST/201/Location:
+  - 201 Created (no 200)
+  - Cabecera `Location` apunta al recurso recién creado
+  - El body contiene la representación completa de la obra guardada
+
+  Puntos educativos adicionales:
+  - `fechaDeposito` es null porque es un campo READ_ONLY calculado por el
+    servidor solo cuando se sube un PDF
+  - `urlCopiaDigital` es null porque no hay PDF asociado aún
+}

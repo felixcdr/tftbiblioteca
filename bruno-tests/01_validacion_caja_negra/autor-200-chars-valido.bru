@@ -1,0 +1,45 @@
+meta {
+  name: autor 200 chars → 201 (valor límite válido @Size max=200)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "titulo": "Título de prueba de límite",
+    "resumen": "Resumen válido para verificar el límite del campo autor.",
+    "palabrasClave": ["limite"]
+  }
+}
+
+tests {
+  test("Caja Negra — valor límite válido: autor con exactamente 200 chars → 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("La respuesta incluye el autor guardado", function() {
+    expect(res.body.autor).to.have.lengthOf(200);
+  });
+}
+
+docs {
+  ## Técnica: Análisis de Valores Límite (Caja Negra)
+
+  **Valor límite válido:** autor = cadena de exactamente 200 caracteres.
+
+  `@Size(max=200)` acepta exactamente 200 caracteres. Este es el valor
+  de frontera superior del dominio válido. El valor inmediatamente superior
+  (201 chars) debe ser rechazado con 400.
+
+  **Nota:** el campo `autor` en este test contiene exactamente 200 'A'.
+}

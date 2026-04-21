@@ -1,0 +1,54 @@
+meta {
+  name: PUT PDF → fechaDeposito asignada hoy (estado interno observable)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/biblioteca/obras/{{obraIdSinPdf}}/digital
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: application/pdf
+}
+
+body:file {
+  @file = ../../src/main/resources/documents/obra-demo.pdf
+}
+
+script:post-response {
+  var today = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
+  bru.setVar("fechaHoy", today);
+}
+
+tests {
+  test("Caja Blanca — subirDigital llama reemplazarCopiaDigital: devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("fechaDeposito en la respuesta == fecha de hoy (LocalDate.now() en el controlador)", function() {
+    var today = new Date().toISOString().split('T')[0];
+    expect(res.body.fechaDeposito).to.equal(today);
+  });
+  test("urlCopiaDigital ya apunta al endpoint de descarga (PDF ahora cargado)", function() {
+    expect(res.body.urlCopiaDigital).to.match(/\/biblioteca\/obras\/\d+\/digital/);
+  });
+}
+
+docs {
+  ## Caja Blanca · Controlador — Verificación del estado interno via respuesta
+
+  En el test @WebMvcTest equivalente usamos ArgumentCaptor para verificar
+  que el controlador llama a `obra.reemplazarCopiaDigital(pdf, LocalDate.now())`.
+
+  Desde Bruno no podemos usar Mockito, pero podemos observar el efecto:
+  - `fechaDeposito` en la respuesta debe ser la fecha de hoy (el controlador
+    pasa `LocalDate.now()` a `reemplazarCopiaDigital`)
+  - `urlCopiaDigital` pasa de null a una URL válida
+
+  Ambas observaciones confirman que `reemplazarCopiaDigital` fue invocado.
+
+  **Nota:** este test modifica la obra 2. Ejecútalo después de los tests de
+  caja negra que verifican que la obra 2 NO tiene PDF.
+}

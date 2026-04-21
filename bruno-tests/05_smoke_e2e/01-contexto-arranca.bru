@@ -1,0 +1,33 @@
+meta {
+  name: Smoke — la aplicación está levantada y responde
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("E2E Smoke — la aplicación responde en el puerto configurado (8070)", function() {
+    expect(res.status).to.not.equal(0);
+    expect([200, 201, 400, 404]).to.include(res.status);
+  });
+  test("La respuesta tiene Content-Type JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}
+
+docs {
+  ## Nivel: E2E · Smoke Test
+
+  El test de humo más básico: verificar que la aplicación está levantada
+  y el endpoint principal responde. Si este test falla, todos los demás
+  de la carpeta fallarán también.
+
+  Ejecutar PRIMERO antes de lanzar la batería completa.
+
+  Arrancar la aplicación: `./mvnw spring-boot:run` (puerto 8070)
+}

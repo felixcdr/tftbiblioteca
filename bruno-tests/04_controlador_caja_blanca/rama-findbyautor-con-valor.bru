@@ -1,0 +1,45 @@
+meta {
+  name: Rama 3 — ?autor=Borges llama findByAutorContainingIgnoreCase
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+query {
+  autor: Borges
+}
+
+tests {
+  test("Caja Blanca — rama autor con valor: devuelve solo obras filtradas", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.equal(2);
+  });
+  test("El resultado es un subconjunto de todas las obras (no findAll)", function() {
+    res.body.forEach(function(obra) {
+      expect(obra.autor).to.include('Borges');
+    });
+  });
+  test("Las obras filtradas también están ordenadas por id", function() {
+    var ids = res.body.map(function(o) { return o.id; });
+    for (var i = 1; i < ids.length; i++) {
+      expect(ids[i]).to.be.at.least(ids[i-1]);
+    }
+  });
+}
+
+docs {
+  ## Caja Blanca · Controlador — Rama autor con valor → findByAutorContainingIgnoreCase
+
+  `?autor=Borges` → autor != null && !isBlank() → rama findByAutorContainingIgnoreCase("Borges").
+  El resultado observable es un subconjunto filtrado, no la lista completa.
+
+  Trío de tests (ramas 1, 2, 3) demuestran cobertura completa del condicional:
+  - null → findAll (test rama 1)
+  - isBlank() → findAll (test rama 2)  ← esta es la rama "true" de isBlank()
+  - valor → findByAutor (test rama 3)   ← esta es la rama "false" de isBlank()
+}

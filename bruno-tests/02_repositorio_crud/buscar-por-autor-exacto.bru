@@ -1,0 +1,38 @@
+meta {
+  name: GET buscar por autor exacto → lista filtrada
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+query {
+  autor: Borges
+}
+
+tests {
+  test("Caja Negra — filtro por autor devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Devuelve 2 obras (Ficciones + El Aleph)", function() {
+    expect(res.body).to.be.an('array').with.lengthOf(2);
+  });
+  test("Todas las obras son de Borges", function() {
+    res.body.forEach(function(obra) {
+      expect(obra.autor).to.include('Borges');
+    });
+  });
+}
+
+docs {
+  ## Nivel: Integración — Búsqueda CONTAINING (Caja Negra)
+
+  Parámetro `?autor=Borges` activa `findByAutorContainingIgnoreCase("Borges")`.
+  El DataLoader precarga 2 obras de Borges (Ficciones + El Aleph).
+  Este test verifica la búsqueda parcial: "Borges" está CONTENIDO en
+  "Jorge Luis Borges".
+}

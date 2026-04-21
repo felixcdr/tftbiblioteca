@@ -1,0 +1,43 @@
+meta {
+  name: autor solo espacios → 400 (partición inválida @NotBlank)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "   ",
+    "titulo": "Título válido",
+    "resumen": "Resumen válido para la prueba.",
+    "palabrasClave": ["test"]
+  }
+}
+
+tests {
+  test("Caja Negra — partición inválida: autor en blanco devuelve 400", function() {
+    expect(res.status).to.equal(400);
+  });
+  test("El cuerpo de error menciona el campo 'autor'", function() {
+    expect(res.body).to.include("autor");
+  });
+}
+
+docs {
+  ## Técnica: Partición de Equivalencia (Caja Negra)
+
+  **Clase inválida:** autor = solo espacios `"   "`
+
+  `@NotBlank` rechaza cadenas compuestas únicamente de espacios en blanco,
+  a diferencia de `@NotEmpty` que sí las permitiría. Este test distingue
+  entre las dos anotaciones a nivel de comportamiento observable.
+}

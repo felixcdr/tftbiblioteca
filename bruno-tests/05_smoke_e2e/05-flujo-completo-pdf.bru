@@ -1,0 +1,47 @@
+meta {
+  name: E2E — subir PDF a la obra creada y verificar
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/biblioteca/obras/{{nuevaObraId}}/digital
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: application/pdf
+}
+
+body:file {
+  @file = ../../src/main/resources/documents/obra-demo.pdf
+}
+
+tests {
+  test("E2E — PUT PDF sobre obra recién creada devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("fechaDeposito es la fecha de hoy (asignada por el controlador)", function() {
+    var today = new Date().toISOString().split('T')[0];
+    expect(res.body.fechaDeposito).to.equal(today);
+  });
+  test("urlCopiaDigital apunta al endpoint de descarga", function() {
+    expect(res.body.urlCopiaDigital).to.equal(
+      '/biblioteca/obras/' + bru.getVar('nuevaObraId') + '/digital'
+    );
+  });
+}
+
+docs {
+  ## Nivel: E2E · Flujo POST → PUT → GET
+
+  Paso 2 del flujo completo: subir PDF a la obra creada en el paso anterior.
+  Usa la variable `nuevaObraId` guardada por el test 04.
+
+  El test verifica:
+  - `fechaDeposito` = hoy (el controlador llama `LocalDate.now()`)
+  - `urlCopiaDigital` = URL construida con el id de la obra
+
+  Continúa con el test 06 para descargar y verificar el PDF.
+}

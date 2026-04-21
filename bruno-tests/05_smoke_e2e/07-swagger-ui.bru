@@ -1,0 +1,30 @@
+meta {
+  name: E2E — Swagger UI responde 200
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/swagger-ui/index.html
+  body: none
+  auth: none
+}
+
+tests {
+  test("E2E Smoke — Swagger UI accesible en /swagger-ui/index.html", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("El body contiene HTML de Swagger UI", function() {
+    expect(res.body).to.include('swagger');
+  });
+}
+
+docs {
+  ## Nivel: E2E · Herramientas de desarrollo
+
+  Verifica que springdoc-openapi está configurado y Swagger UI es accesible.
+  Útil como smoke test de la documentación interactiva de la API.
+
+  URL directa: http://localhost:8070/swagger-ui/index.html
+  OpenAPI JSON: http://localhost:8070/v3/api-docs
+}

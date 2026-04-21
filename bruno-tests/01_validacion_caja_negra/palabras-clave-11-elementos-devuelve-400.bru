@@ -1,0 +1,40 @@
+meta {
+  name: palabrasClave 11 elementos → 400 (valor límite inválido @Size max=10)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "Autor válido",
+    "titulo": "Título válido",
+    "resumen": "Resumen válido para la prueba.",
+    "palabrasClave": ["kw1", "kw2", "kw3", "kw4", "kw5", "kw6", "kw7", "kw8", "kw9", "kw10", "kw11"]
+  }
+}
+
+tests {
+  test("Caja Negra — valor límite inválido: 11 palabras clave → 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}
+
+docs {
+  ## Técnica: Análisis de Valores Límite sobre Colecciones (Caja Negra)
+
+  **Valor límite inválido:** 11 elementos en la lista (máximo permitido: 10).
+
+  `@Size(max=10)` en una colección limita el número de elementos, no la
+  longitud de cada elemento. Este test complementa el anterior (lista vacía)
+  para cubrir ambos extremos de la validación de la colección.
+}

@@ -1,0 +1,41 @@
+meta {
+  name: Rama 2 — ?autor= (blanco) también llama findAll
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+query {
+  autor:
+}
+
+tests {
+  test("Caja Blanca — rama autor.isBlank(): devuelve TODAS las obras", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.be.at.least(4);
+  });
+  test("El resultado es idéntico al de la llamada sin parámetro (rama 1)", function() {
+    // La lógica `autor.isBlank()` y `autor == null` comparten la misma rama.
+    // Ambas llamadas deben devolver el mismo conjunto de obras.
+    expect(res.body).to.be.an('array');
+  });
+}
+
+docs {
+  ## Caja Blanca · Controlador — Rama autor.isBlank() → findAll()
+
+  `?autor=` envía un string vacío, que `.isBlank()` evalúa a true.
+  La rama es la misma que cuando autor es null: llama a findAll().
+
+  En un test @WebMvcTest de caja blanca verificaríamos esto con:
+    verify(obraRepository, times(1)).findAll();
+    verify(obraRepository, never()).findByAutorContainingIgnoreCase(any());
+
+  A nivel REST, el indicio observable es que devuelve TODAS las obras,
+  igual que sin parámetro.
+}

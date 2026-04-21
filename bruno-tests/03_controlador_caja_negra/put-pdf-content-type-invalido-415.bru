@@ -1,0 +1,37 @@
+meta {
+  name: PUT PDF con Content-Type incorrecto → 415
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/biblioteca/obras/{{obraId}}/digital
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: application/octet-stream
+}
+
+body:text {
+  contenido binario simulado
+}
+
+tests {
+  test("Contrato HTTP — Content-Type incorrecto devuelve 415 Unsupported Media Type", function() {
+    expect(res.status).to.equal(415);
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Negociación de Content-Type
+
+  `PUT /{id}/digital` declara `consumes = MediaType.APPLICATION_PDF_VALUE`.
+  Si el cliente envía otro Content-Type, Spring rechaza la petición ANTES
+  de llegar al método del controlador, devolviendo 415.
+
+  Este comportamiento lo gestiona el framework, no el código del controlador.
+  Por eso `verify(repo, never()).findById(any())` sería válido en el test de
+  caja blanca equivalente.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: GET /biblioteca/obras/{id} obra inexistente → 404
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras/99999
+  body: none
+  auth: none
+}
+
+tests {
+  test("Contrato HTTP — GET obra inexistente devuelve 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Contrato HTTP 404
+
+  El controlador manual lanza `ResponseStatusException(NOT_FOUND)` cuando
+  `findById` devuelve vacío, produciendo explícitamente un 404.
+
+  Contrasta con Spring Data REST que devolvería 200 + body vacío.
+  La diferencia entre las dos APIs (/biblioteca/obras vs /api/obras)
+  es un punto de debate de diseño REST observable desde fuera.
+}

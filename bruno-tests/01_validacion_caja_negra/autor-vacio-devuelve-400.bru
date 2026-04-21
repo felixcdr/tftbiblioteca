@@ -1,0 +1,46 @@
+meta {
+  name: autor vacío → 400 (partición inválida @NotBlank)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "",
+    "titulo": "Título válido",
+    "resumen": "Resumen válido para la prueba.",
+    "palabrasClave": ["test"]
+  }
+}
+
+tests {
+  test("Caja Negra — partición inválida: autor vacío devuelve 400", function() {
+    expect(res.status).to.equal(400);
+  });
+  test("El cuerpo de error menciona el campo 'autor'", function() {
+    expect(res.body).to.include("autor");
+  });
+}
+
+docs {
+  ## Técnica: Partición de Equivalencia (Caja Negra)
+
+  **Clase inválida:** autor = string vacío `""`
+
+  La anotación `@NotBlank` en la entidad `Obra` prohíbe cadenas vacías.
+  Este test representa la partición inválida «string vacío» de entre las
+  posibles entradas del campo `autor`.
+
+  Otras particiones inválidas del mismo campo: null (campo ausente), solo
+  espacios `"   "`. Cada una debe generar un 400.
+}

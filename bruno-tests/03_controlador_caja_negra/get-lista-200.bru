@@ -1,0 +1,31 @@
+meta {
+  name: GET /biblioteca/obras → 200 (contrato HTTP)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("Contrato HTTP — GET lista devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Content-Type es application/json", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+  test("El body es un array (nunca null)", function() {
+    expect(res.body).to.be.an('array');
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Contrato HTTP GET lista
+
+  Verificación del contrato observable más básico: GET sin parámetros
+  devuelve 200 + JSON array. Nunca 204 (No Content), incluso si la lista
+  estuviese vacía.
+}

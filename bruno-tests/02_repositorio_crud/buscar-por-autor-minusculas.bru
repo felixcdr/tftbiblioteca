@@ -1,0 +1,40 @@
+meta {
+  name: GET buscar 'borges' (minúsculas) → case-insensitive
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+query {
+  autor: borges
+}
+
+tests {
+  test("Caja Blanca — IGNORE_CASE: búsqueda en minúsculas devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Devuelve 2 obras aunque el nombre real use mayúsculas", function() {
+    expect(res.body).to.be.an('array').with.lengthOf(2);
+  });
+  test("Las obras devueltas contienen 'Borges' en el autor (case-insensitive)", function() {
+    res.body.forEach(function(obra) {
+      expect(obra.autor.toLowerCase()).to.include('borges');
+    });
+  });
+}
+
+docs {
+  ## Técnica: Consciencia de Caja Blanca — IGNORE_CASE
+
+  Sabemos internamente que `findByAutorContainingIgnoreCase` genera SQL con
+  `UPPER()` en ambos lados: `UPPER(autor) LIKE UPPER('%borges%')`.
+  Este test verifica ese comportamiento a nivel de API REST.
+
+  Equivalente al test `findByAutor_busquedaEnMinusculas_esCaseInsensitive`
+  de `ObraRepositoryTest.java`.
+}

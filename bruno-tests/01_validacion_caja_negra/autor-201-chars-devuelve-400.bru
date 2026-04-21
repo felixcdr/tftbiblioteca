@@ -1,0 +1,43 @@
+meta {
+  name: autor 201 chars → 400 (valor límite inválido @Size max=200)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "titulo": "Título de prueba de límite",
+    "resumen": "Resumen válido para verificar el límite del campo autor.",
+    "palabrasClave": ["limite"]
+  }
+}
+
+tests {
+  test("Caja Negra — valor límite inválido: autor con 201 chars → 400", function() {
+    expect(res.status).to.equal(400);
+  });
+  test("El cuerpo de error menciona el campo 'autor'", function() {
+    expect(res.body).to.include("autor");
+  });
+}
+
+docs {
+  ## Técnica: Análisis de Valores Límite (Caja Negra)
+
+  **Valor límite inválido:** autor = cadena de 201 caracteres.
+
+  Un carácter por encima del máximo permitido (200) debe ser rechazado.
+  Este test y el anterior forman el par «límite válido / límite inválido»,
+  la técnica de análisis de valores límite más característica de la caja negra.
+}

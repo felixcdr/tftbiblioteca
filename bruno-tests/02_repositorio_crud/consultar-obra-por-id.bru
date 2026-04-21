@@ -1,0 +1,40 @@
+meta {
+  name: GET obra por id → 200
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras/{{obraId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Caja Negra — GET /biblioteca/obras/{id} devuelve 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("La respuesta es un objeto con los campos esperados", function() {
+    expect(res.body).to.have.property('id');
+    expect(res.body).to.have.property('autor');
+    expect(res.body).to.have.property('titulo');
+    expect(res.body).to.have.property('resumen');
+    expect(res.body).to.have.property('palabrasClave');
+  });
+  test("El id de la respuesta coincide con el solicitado", function() {
+    expect(res.body.id).to.equal(bru.getVar('obraId') * 1);
+  });
+  test("copiaDigitalPdf NO aparece en la respuesta JSON (@JsonIgnore)", function() {
+    expect(res.body).to.not.have.property('copiaDigitalPdf');
+  });
+}
+
+docs {
+  ## Nivel: Integración — Contrato del Repositorio (Caja Negra)
+
+  Verifica que el endpoint devuelve la obra correcta por id.
+
+  Punto de interés educativo: `copiaDigitalPdf` está anotado con `@JsonIgnore`,
+  por lo que nunca debe aparecer en la respuesta JSON, aunque esté almacenado
+  en la BD. Este test lo verifica explícitamente.
+}

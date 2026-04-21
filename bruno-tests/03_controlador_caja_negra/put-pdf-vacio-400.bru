@@ -1,0 +1,35 @@
+meta {
+  name: PUT PDF con body vacío → 400
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/biblioteca/obras/{{obraId}}/digital
+  body: bytes
+  auth: none
+}
+
+headers {
+  Content-Type: application/pdf
+}
+
+body:bytes {
+
+}
+
+tests {
+  test("Contrato HTTP — PDF vacío devuelve 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — Guard de PDF vacío
+
+  El controlador comprueba explícitamente `pdf.length == 0` y lanza
+  `ResponseStatusException(BAD_REQUEST)` antes de consultar el repositorio.
+
+  Caja blanca equivalente: `verify(repo, never()).findById(any())` confirmaría
+  que la validación del PDF ocurre antes de la consulta a la BD.
+}

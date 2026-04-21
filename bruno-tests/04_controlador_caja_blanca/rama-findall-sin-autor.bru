@@ -1,0 +1,40 @@
+meta {
+  name: Rama 1 — sin ?autor el servidor llama findAll (no findByAutor)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+tests {
+  test("Caja Blanca — rama autor==null: devuelve TODAS las obras (DataLoader cargó 4)", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.be.at.least(4);
+  });
+  test("Las obras están ordenadas por id ascendente (invariante del sort interno)", function() {
+    var ids = res.body.map(function(o) { return o.id; });
+    for (var i = 1; i < ids.length; i++) {
+      expect(ids[i]).to.be.at.least(ids[i-1]);
+    }
+  });
+}
+
+docs {
+  ## Caja Blanca · Controlador — Rama autor == null → findAll()
+
+  Sabemos internamente que el controlador tiene:
+
+    (autor == null || autor.isBlank())
+        ? findAll()
+        : findByAutorContainingIgnoreCase(autor)
+
+  Sin el parámetro `?autor`, `autor` es null → rama findAll().
+  El resultado observable: todas las obras (no filtradas).
+
+  El test del ordenamiento verifica el `stream.sorted(Comparator.comparing(Obra::getId))`
+  que está en el código del controlador: las obras siempre llegan ordenadas por id.
+}

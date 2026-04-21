@@ -1,0 +1,40 @@
+meta {
+  name: palabrasClave vacía → 400 (partición inválida @NotEmpty)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/biblioteca/obras
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "autor": "Autor válido",
+    "titulo": "Título válido",
+    "resumen": "Resumen válido para la prueba.",
+    "palabrasClave": []
+  }
+}
+
+tests {
+  test("Caja Negra — partición inválida: palabrasClave vacía devuelve 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}
+
+docs {
+  ## Técnica: Partición de Equivalencia sobre Colecciones (Caja Negra)
+
+  **Clase inválida:** palabrasClave = lista vacía `[]`
+
+  `@NotEmpty` prohíbe listas vacías. Distinto de `@NotNull` (que permite `[]`)
+  y de `@Size(min=1)` (equivalente en efecto). Este test ilustra que las
+  anotaciones de validación aplican a colecciones, no solo a strings.
+}

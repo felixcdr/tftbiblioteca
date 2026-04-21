@@ -1,0 +1,28 @@
+meta {
+  name: GET /biblioteca/obras/2/digital → 404 (obra sin PDF)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras/2/digital
+  body: none
+  auth: none
+}
+
+tests {
+  test("Contrato HTTP — obra sin PDF devuelve 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  ## Caja Negra · Controlador — GET PDF sobre obra sin PDF
+
+  La obra 2 (El Aleph) existe en la BD pero no tiene PDF asociado.
+  El controlador verifica `tieneCopiaDigital()` y lanza 404 si es false.
+
+  Diferencia importante con obra inexistente (también 404): aquí el recurso
+  «obra» existe, pero el sub-recurso «digital» no. Esta distinción es sutil
+  pero correcta desde el punto de vista REST.
+}

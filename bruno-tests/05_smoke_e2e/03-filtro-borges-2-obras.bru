@@ -1,0 +1,39 @@
+meta {
+  name: E2E — filtro por Borges devuelve 2 obras (case-insensitive)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/biblioteca/obras
+  body: none
+  auth: none
+}
+
+query {
+  autor: borges
+}
+
+tests {
+  test("E2E — filtro 'borges' (minúsculas) → 2 obras de Borges", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.equal(2);
+  });
+  test("Ambas obras son de Jorge Luis Borges", function() {
+    res.body.forEach(function(obra) {
+      expect(obra.autor).to.equal('Jorge Luis Borges');
+    });
+  });
+  test("Los títulos son Ficciones y El Aleph", function() {
+    var titulos = res.body.map(function(o) { return o.titulo; }).sort();
+    expect(titulos).to.deep.equal(['El Aleph', 'Ficciones']);
+  });
+}
+
+docs {
+  ## Nivel: E2E · Filtro + case-insensitive de extremo a extremo
+
+  Verifica el flujo completo: HTTP → Controller → Repository → H2 → Controller → HTTP.
+  La búsqueda 'borges' (minúsculas) debe funcionar porque `findByAutorContainingIgnoreCase`
+  genera `UPPER(autor) LIKE UPPER('%borges%')` en H2.
+}
