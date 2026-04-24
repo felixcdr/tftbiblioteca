@@ -2,5 +2,14 @@
   "version": "1",
   "name": "tftbiblioteca — Batería de Pruebas REST",
   "type": "collection",
-  "ignore": []
+  "ignore": [
+    "node_modules",
+    ".git"
+  ],
+  "size": 0.03861427307128906,
+  "filesCount": 38,
+  "presets": {
+    "requestType": "http",
+    "requestUrl": "http://localhost:8070"
+  }
 }

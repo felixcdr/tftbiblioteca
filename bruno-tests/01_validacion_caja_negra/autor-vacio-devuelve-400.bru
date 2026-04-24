@@ -34,13 +34,13 @@ tests {
 
 docs {
   ## Técnica: Partición de Equivalencia (Caja Negra)
-
+  
   **Clase inválida:** autor = string vacío `""`
-
+  
   La anotación `@NotBlank` en la entidad `Obra` prohíbe cadenas vacías.
   Este test representa la partición inválida «string vacío» de entre las
   posibles entradas del campo `autor`.
-
+  
   Otras particiones inválidas del mismo campo: null (campo ausente), solo
   espacios `"   "`. Cada una debe generar un 400.
 }
